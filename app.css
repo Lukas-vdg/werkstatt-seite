@@ -1,0 +1,205 @@
+/* UpFone Werkstatt – Handy-Seite für Mitarbeiter und Lukas. Farben wie im Tracker (Logo-Blau #00bddd). */
+:root {
+  --page: #f4f5f2;
+  --card: #ffffff;
+  --text: #0b0b0b;
+  --text2: #52514e;
+  --muted: #898781;
+  --line: rgba(11, 11, 11, 0.1);
+  --brand: #00bddd;
+  --accent: #087a8f;
+  --on-brand: #062a31;
+  --ok: #138a5e;
+  --ok-wash: rgba(27, 175, 122, 0.14);
+  --warn: #9a6400;
+  --warn-wash: rgba(237, 161, 0, 0.16);
+  --bad: #b3261e;
+  --bad-wash: rgba(179, 38, 30, 0.1);
+  --stop: #c2410c;
+  --wash: rgba(11, 11, 11, 0.04);
+  --radius: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0d0d0d;
+    --card: #1a1a19;
+    --text: #ffffff;
+    --text2: #c3c2b7;
+    --muted: #8f8d86;
+    --line: rgba(255, 255, 255, 0.1);
+    --accent: #28cfe9;
+    --ok: #3ccf95;
+    --ok-wash: rgba(60, 207, 149, 0.14);
+    --warn: #f0b43c;
+    --warn-wash: rgba(240, 180, 60, 0.14);
+    --bad: #ff8a80;
+    --bad-wash: rgba(255, 138, 128, 0.12);
+    --stop: #fb8a4c;
+    --wash: rgba(255, 255, 255, 0.06);
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+
+.wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+
+/* ---- Kopf ---- */
+.kopf {
+  position: sticky; top: 0; z-index: 5;
+  background: color-mix(in srgb, var(--page) 88%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.kopf .wrap { display: flex; align-items: center; gap: 10px; height: 56px; }
+.kopf .logo { height: 26px; width: auto; display: block; }
+.kopf .logo.dunkel { display: none; }
+@media (prefers-color-scheme: dark) { .kopf .logo.hell { display: none; } .kopf .logo.dunkel { display: block; } }
+.kopf .titel { font-weight: 650; font-size: 15px; color: var(--text2); }
+.kopf .rechts { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.kopf .zurueck { border: 0; background: none; padding: 8px 6px 8px 0; font-size: 16px; color: var(--accent); cursor: pointer; }
+
+.demo-leiste {
+  background: #fff3cd; color: #5c4400; font-size: 13px; padding: 8px 0;
+  border-bottom: 1px solid rgba(0,0,0,.08);
+}
+.demo-leiste .wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.demo-leiste button { border: 1px solid rgba(0,0,0,.2); background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 13px; cursor: pointer; color: #222; }
+.demo-leiste button.an { background: #5c4400; color: #fff; border-color: #5c4400; }
+
+/* ---- Karten ---- */
+.karte {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin: 14px 0;
+}
+.karte h2 { font-size: 15px; margin: 0 0 10px; color: var(--text2); font-weight: 650; letter-spacing: .01em; }
+.karte h2 .neben { float: right; font-weight: 500; font-size: 14px; }
+.leer { color: var(--muted); font-size: 15px; margin: 4px 0; }
+.klein { font-size: 13px; color: var(--muted); }
+.hinweis { font-size: 14px; color: var(--text2); background: var(--wash); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; }
+.hinweis.warn { background: var(--warn-wash); color: var(--warn); }
+.hinweis.gut { background: var(--ok-wash); color: var(--ok); }
+.hinweis.schlecht { background: var(--bad-wash); color: var(--bad); }
+
+/* ---- Stempeluhr ---- */
+.uhr { text-align: center; padding: 22px 16px 18px; }
+.uhr .zustand { font-size: 15px; color: var(--text2); margin-bottom: 4px; }
+.uhr .zeit { font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.1; margin: 4px 0 14px; }
+.uhr .zeit.aus { color: var(--muted); font-size: 40px; }
+.uhr .punkt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: 1px; animation: puls 1.6s infinite; }
+@keyframes puls { 50% { opacity: .35; } }
+
+.knopf {
+  display: block; width: 100%; border: 0; border-radius: 14px; padding: 16px 18px;
+  font-size: 18px; font-weight: 650; cursor: pointer; text-align: center; text-decoration: none;
+  background: var(--brand); color: var(--on-brand);
+  -webkit-tap-highlight-color: transparent; transition: transform .06s;
+}
+.knopf:active { transform: scale(.985); }
+.knopf:disabled { opacity: .55; cursor: default; }
+.knopf.stopp { background: var(--stop); color: #fff; }
+.knopf.zweit { background: var(--wash); color: var(--text); border: 1px solid var(--line); font-weight: 600; }
+.knopf.klein { font-size: 15px; padding: 11px 14px; border-radius: 12px; }
+.knopfreihe { display: flex; gap: 8px; margin-top: 10px; }
+.knopfreihe > * { flex: 1; }
+
+/* ---- Zahlen ---- */
+.zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.zahl { background: var(--wash); border-radius: 12px; padding: 12px; }
+.zahl .wert { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.zahl .was { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.balken { height: 6px; background: var(--line); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.balken > i { display: block; height: 100%; background: var(--brand); border-radius: 3px; }
+.balken.voll > i { background: var(--ok); }
+.balken.zuviel > i { background: var(--stop); }
+
+/* ---- Aktionen ---- */
+.aktionen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.aktion {
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 15px;
+}
+.aktion .ico { font-size: 24px; line-height: 1; }
+.aktion .unter { font-weight: 400; font-size: 13px; color: var(--muted); }
+
+/* ---- Listen ---- */
+.liste { list-style: none; margin: 0; padding: 0; }
+.liste li { padding: 11px 0; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+.liste li:first-child { border-top: 0; padding-top: 2px; }
+.liste .haupt { flex: 1; min-width: 0; }
+.liste .zeile1 { font-weight: 600; }
+.liste .zeile2 { font-size: 14px; color: var(--text2); overflow-wrap: anywhere; }
+.liste .rechts { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tagkopf { font-size: 13px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 4px; }
+
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--wash); color: var(--text2); white-space: nowrap; }
+.chip.gut { background: var(--ok-wash); color: var(--ok); }
+.chip.warn { background: var(--warn-wash); color: var(--warn); }
+.chip.schlecht { background: var(--bad-wash); color: var(--bad); }
+.chip.blau { background: rgba(0, 189, 221, .16); color: var(--accent); }
+
+.link { border: 0; background: none; color: var(--accent); padding: 4px 0; cursor: pointer; font-size: 14px; font-weight: 600; }
+.link.rot { color: var(--bad); }
+
+/* ---- Anfragen (Lukas) ---- */
+.anfrage { border-top: 1px solid var(--line); padding: 12px 0; }
+.anfrage:first-of-type { border-top: 0; padding-top: 0; }
+.anfrage .kopfzeile { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.anfrage .text { font-size: 15px; margin: 4px 0; }
+.anfrage .grund { font-size: 14px; color: var(--text2); font-style: italic; }
+.anfrage input.antwort { margin-top: 8px; }
+
+/* ---- Formulare ---- */
+label.feld { display: block; margin: 12px 0 0; font-size: 14px; color: var(--text2); font-weight: 600; }
+label.feld > input, label.feld > select, label.feld > textarea, input.antwort {
+  display: block; width: 100%; margin-top: 5px; padding: 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--page); font-size: 16px; font-weight: 400; color: var(--text);
+}
+label.feld > textarea { min-height: 76px; resize: vertical; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.drei { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 8px; }
+.drei input, .drei select { padding-left: 8px !important; padding-right: 8px !important; }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; font-size: 15px; }
+.check input { width: 22px; height: 22px; margin: 0; flex: none; }
+.formfuss { margin-top: 16px; }
+
+/* ---- Planung ---- */
+.tag { border-top: 1px solid var(--line); padding: 12px 0; }
+.tag:first-child { border-top: 0; padding-top: 0; }
+.tag .tagname { font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tag .fenster { font-size: 14px; color: var(--text2); margin-top: 2px; }
+.tag .zu { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.tag .meine { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.tag .meine > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--wash); padding: 8px 10px; border-radius: 10px; font-size: 15px; }
+.tag form { margin-top: 8px; background: var(--wash); border-radius: 12px; padding: 4px 12px 12px; }
+
+/* ---- Großes Ergebnis (NFC) ---- */
+.ergebnis { text-align: center; padding: 34px 16px 24px; }
+.ergebnis .gross { font-size: 64px; line-height: 1; }
+.ergebnis h1 { font-size: 26px; margin: 14px 0 6px; }
+.ergebnis p { font-size: 17px; color: var(--text2); margin: 0 0 18px; }
+
+/* ---- Meldung unten ---- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: #1f1f1d; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 15px;
+  max-width: calc(100% - 32px); box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 20;
+}
+.toast.fehler { background: var(--bad); }
+
+.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; background: var(--wash); padding: 10px 12px; border-radius: 10px; user-select: all; -webkit-user-select: all; }
+ol.schritte { padding-left: 20px; margin: 8px 0 0; }
+ol.schritte li { margin: 6px 0; }
+.lade { text-align: center; color: var(--muted); padding: 40px 0; }
