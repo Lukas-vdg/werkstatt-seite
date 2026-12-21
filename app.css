@@ -168,22 +168,97 @@ label.feld > input, label.feld > select, label.feld > textarea, input.antwort {
   border: 1px solid var(--line); background: var(--page); font-size: 16px; font-weight: 400; color: var(--text);
 }
 label.feld > textarea { min-height: 76px; resize: vertical; }
-.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.drei { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 8px; }
+/* iPhone: Datums- und Zeitfelder haben eine feste Mindestbreite und ignorieren width: 100%.
+   Sie standen deshalb rechts aus der Karte (Lukas, 21.12.2026). Ohne das eigene Aussehen
+   und mit min-width: 0 (Feld UND Rasterspalte) halten sie sich an ihren Platz. */
+input[type="date"], input[type="time"], input[type="datetime-local"] {
+  -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; min-height: 48px;
+}
+input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.zwei { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.drei { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+@media (max-width: 420px) { .drei { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .drei > :first-child { grid-column: 1 / -1; } }
 .drei input, .drei select { padding-left: 8px !important; padding-right: 8px !important; }
 .check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; font-size: 15px; }
 .check input { width: 22px; height: 22px; margin: 0; flex: none; }
 .formfuss { margin-top: 16px; }
 
-/* ---- Planung ---- */
-.tag { border-top: 1px solid var(--line); padding: 12px 0; }
-.tag:first-child { border-top: 0; padding-top: 0; }
-.tag .tagname { font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.tag .fenster { font-size: 14px; color: var(--text2); margin-top: 2px; }
-.tag .zu { color: var(--muted); font-size: 14px; margin-top: 2px; }
-.tag .meine { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
-.tag .meine > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--wash); padding: 8px 10px; border-radius: 10px; font-size: 15px; }
-.tag form { margin-top: 8px; background: var(--wash); border-radius: 12px; padding: 4px 12px 12px; }
+/* ---- Kalender ---- */
+.kal { margin: 4px 0 0; }
+.kal-kopf { display: flex; align-items: center; justify-content: space-between; }
+.kal-kopf b { font-size: 16px; white-space: nowrap; }
+.kal-kopf button { width: 44px; height: 40px; border: 0; background: none; font-size: 24px; line-height: 1; color: var(--accent); cursor: pointer; border-radius: 10px; }
+.kal-kopf button:disabled { color: var(--line); cursor: default; }
+.kal-wt, .kal-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.kal-wt span { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); padding: 2px 0 4px; }
+.tg {
+  border: 0; background: var(--wash); border-radius: 10px; height: 46px; padding: 4px 0 3px; min-width: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.1;
+  -webkit-tap-highlight-color: transparent; transition: transform .06s;
+}
+.tg:active { transform: scale(.94); }
+.tg span { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tg small { font-size: 10.5px; font-weight: 600; white-space: nowrap; min-height: 12px; font-variant-numeric: tabular-nums; }
+.tg small:empty { display: none; }
+.tg.heute span { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.tg.gut { background: var(--ok-wash); color: var(--ok); }
+.tg.warn { background: var(--warn-wash); color: var(--warn); }
+.tg.zu { background: none; color: var(--muted); cursor: default; opacity: .6; }
+.tg.zu.gut, .tg.zu.warn { opacity: 1; }
+.tg.zu.gut { background: var(--ok-wash); }
+.tg.zu.warn { background: var(--warn-wash); }
+.tg.zu:active { transform: none; }
+.tg.an { background: var(--brand); color: var(--on-brand); opacity: 1; }
+.tg.an span { color: inherit; }
+.tg:focus-visible, .chip.gross:focus-visible, .zeitwahl button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.zeitraum { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(0, 189, 221, .12); font-size: 15px; }
+.zeitraum.leer { background: var(--wash); color: var(--text2); margin-top: 10px; }
+.zeitraum span { color: var(--text2); margin-left: 4px; }
+.zeitraum small { display: block; font-size: 13px; color: var(--text2); margin-top: 2px; }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 13px; color: var(--text2); }
+.legende i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -1px; }
+.legende i.gut { background: var(--ok); }
+.legende i.warn { background: #eda100; }
+.legende i.zu { border: 1px dashed var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.chip.gross { border: 1px solid var(--line); background: var(--wash); color: var(--text); font-size: 15px; padding: 9px 13px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chip.gross.an { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+
+/* Balken: das Stück vom freien Fenster, das man gewählt hat */
+.strahl { position: relative; height: 12px; border-radius: 6px; background: var(--wash); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; margin-top: 4px; }
+.strahl > i { position: absolute; top: 0; bottom: 0; background: var(--brand); border-radius: 6px; transition: left .15s, width .15s; }
+.strahl-z { position: relative; height: 18px; margin: 3px 0 8px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.strahl-z span { position: absolute; transform: translateX(-50%); }
+.strahl-z span:first-child { transform: none; }
+.strahl-z span:last-child { transform: translateX(-100%); }
+
+.zeitwahl > span { display: block; font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 5px; }
+.zeitwahl > div { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: stretch; border: 1px solid var(--line); border-radius: 12px; background: var(--page); overflow: hidden; }
+.zeitwahl button { border: 0; background: var(--wash); font-size: 22px; line-height: 1; color: var(--accent); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.zeitwahl input { width: 100%; border: 0; background: none; padding: 0; text-align: center; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.zeitwahl input::-webkit-date-and-time-value { text-align: center; }
+.zeitwahl input::-webkit-calendar-picker-indicator { display: none; }
+.zeitwahl input::-webkit-datetime-edit { padding: 0; display: flex; justify-content: center; }
+
+@media (max-width: 359px) {
+  .zwei:has(> .zeitwahl) { grid-template-columns: minmax(0, 1fr); }
+  .kal-kopf b { font-size: 15px; }
+}
+.plan-tipp { margin: 0 0 14px; text-align: center; }
+.plan-karte { scroll-margin: 70px 0 20px; }
+
+/* ---- Termine mit Kalenderblatt ---- */
+.liste.termine li { align-items: center; gap: 12px; }
+.blatt { flex: none; width: 48px; border-radius: 10px; background: var(--wash); text-align: center; padding: 5px 0 4px; line-height: 1.1; color: var(--text2); }
+.blatt b { display: block; font-size: 20px; color: var(--text); font-variant-numeric: tabular-nums; }
+.blatt small { display: block; font-size: 11px; font-weight: 650; }
+.blatt.gut { background: var(--ok-wash); color: var(--ok); }
+.blatt.warn { background: var(--warn-wash); color: var(--warn); }
+.blatt.schlecht { background: var(--bad-wash); color: var(--bad); }
+.termine .zeile1 { font-variant-numeric: tabular-nums; }
+.naechste .gross { font-size: 24px; font-weight: 700; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+.karte.naechste { background: linear-gradient(135deg, rgba(0, 189, 221, .2), rgba(0, 189, 221, .06)), var(--card); }
 
 /* ---- Großes Ergebnis (NFC) ---- */
 .ergebnis { text-align: center; padding: 34px 16px 24px; }
