@@ -109,6 +109,34 @@
       if (!r.ok) throw new Error(r.status === 400 ? 'Name oder Passwort falsch.' : (j.msg || j.error_description || 'Anmeldung fehlgeschlagen.'));
       this.speichern(j);
     },
+    // Einmal-Link einlösen und eigenes Passwort setzen. Der Code gilt nur einmal: klappt
+    // danach das Passwort nicht (z. B. zu kurz), geht es mit derselben Sitzung weiter.
+    _neu: null,
+    async einrichten(code, pw) {
+      if (!this._neu || this._neu.code !== code) {
+        const r = await this.post('verify', { type: 'recovery', token_hash: code });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.access_token) {
+          throw new Error(r.status === 403 ? 'Der Link ist abgelaufen oder wurde schon benutzt. Lass dir von Lukas einen neuen schicken.' : (j.msg || 'Das ging nicht. Gleich nochmal versuchen.'));
+        }
+        this._neu = { code, sitzung: j };
+      }
+      const sitzung = this._neu.sitzung;
+      let r;
+      try {
+        r = await fetch(`${CFG.SUPABASE_URL}/auth/v1/user`, {
+          method: 'PUT',
+          headers: { apikey: CFG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Authorization: `Bearer ${sitzung.access_token}` },
+          body: JSON.stringify({ password: pw }),
+        });
+      } catch (_) { throw new Error('Keine Verbindung. Bist du im WLAN oder hast du mobile Daten?'); }
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j.error_code === 'weak_password' ? 'Das Passwort ist zu einfach. Nimm ein längeres.' : (j.msg || 'Das Passwort wurde nicht gespeichert.'));
+      }
+      this._neu = null;
+      this.speichern(sitzung);
+    },
     _laeuft: null,
     async token(erzwingen = false) {
       const a = this.get();
@@ -243,6 +271,7 @@
 
   async function zeichnen() {
     const { pfad, p } = route();
+    if (!DEMO && pfad === 'einrichten') return viewEinrichten(p);   // auch ohne Anmeldung
     if (!DEMO && !Auth.get()) return viewLogin();
     try {
       if (!S.ich) await ladeIch();
@@ -274,6 +303,22 @@
         <div class="formfuss"><button class="knopf">Anmelden</button></div>
       </form>
       <p class="klein">Du bleibst angemeldet. Passwort vergessen? Frag Lukas.</p></div>`);
+  }
+
+  // Erster Besuch über den Link von Lukas: eigenes Passwort aussuchen.
+  function viewEinrichten(p) {
+    const name = p.get('n') || '';
+    kopf('Werkstatt');
+    zeige(`<div class="karte" style="margin-top:28px">
+      <h2>Willkommen${name ? `, ${esc(name)}` : ''} 👋</h2>
+      <p>Such dir ein Passwort aus. Danach kannst du sofort stempeln.</p>
+      <form data-form="einrichten" data-code="${esc(p.get('c') || '')}">
+        <label class="feld">Dein Name zum Anmelden<input name="name" autocomplete="username" readonly value="${esc(name)}"></label>
+        <label class="feld">Neues Passwort (mindestens 8 Zeichen)<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="feld">Passwort nochmal<input name="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+        <div class="formfuss"><button class="knopf">Speichern und loslegen</button></div>
+      </form>
+      <p class="klein">Das Passwort kennst nur du. Du bleibst auf diesem Handy angemeldet.</p></div>`);
   }
 
   function viewKeinZugang() {
@@ -931,6 +976,18 @@
       gehe(ziel);
     };
 
+    if (art === 'einrichten') {
+      if (d.pw !== d.pw2) return toast('Die beiden Passwörter sind nicht gleich.', true);
+      knopf.disabled = true;
+      try {
+        await Auth.einrichten(f.dataset.code, d.pw);
+        S.uid = Auth.get().user_id; S.ich = null;
+        history.replaceState(null, '', location.pathname + location.search + '#/');
+        toast('Fertig! Du bist angemeldet.');
+        zeichnen();
+      } catch (e) { toast(e.message, true); knopf.disabled = false; }
+      return;
+    }
     if (art === 'login') {
       knopf.disabled = true;
       try { await Auth.login(d.name, d.pw); S.uid = Auth.get().user_id; S.ich = null; await zeichnen(); } catch (e) { toast(e.message, true); } finally { knopf.disabled = false; }
@@ -996,7 +1053,7 @@
   // ---------------------------------------------------------------- Start
   window.addEventListener('hashchange', zeichnen);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !/stempel/.test(location.hash) && !document.querySelector('form:not([hidden]) input:focus')) zeichnen();
+    if (document.visibilityState === 'visible' && !/stempel|einrichten/.test(location.hash) && !document.querySelector('form:not([hidden]) input:focus')) zeichnen();
   });
   setInterval(tick, 1000);
 
